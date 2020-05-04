@@ -37,6 +37,7 @@
 #include "Checkpoint.h"
 #include "CryptoType.h"
 #include "EncryptInplace.h"
+#include "FsCrypt.h"
 #include "KeyStorage.h"
 #include "KeyUtil.h"
 #include "Keystore.h"
@@ -174,6 +175,8 @@ static bool create_crypto_blk_dev(const std::string& dm_name, const std::string&
     auto target = std::make_unique<DmTargetDefaultKey>(0, *nr_sec, options.cipher.get_kernel_name(),
                                                        hex_key, blk_device, 0);
     if (options.use_legacy_options_format) target->SetUseLegacyOptionsFormat();
+        if (is_metadata_wrapped_key_supported())
+            options.key_type = KeyType::kHwWrappedV0;
     if (options.set_dun) target->SetSetDun();
 
     switch (options.key_type) {
