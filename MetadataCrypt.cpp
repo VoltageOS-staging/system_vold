@@ -155,7 +155,7 @@ static bool get_number_of_sectors(const std::string& real_blkdev, uint64_t* nr_s
 }
 
 static bool create_crypto_blk_dev(const std::string& dm_name, const std::string& blk_device,
-                                  const KeyBuffer& key, const CryptoOptions& options,
+                                  const KeyBuffer& key, CryptoOptions options,
                                   std::string* crypto_blkdev, uint64_t* nr_sec, bool is_userdata) {
     if (!get_number_of_sectors(blk_device, nr_sec)) return false;
     // TODO(paulcrowley): don't hardcode that DmTargetDefaultKey uses 4096-byte
@@ -175,8 +175,8 @@ static bool create_crypto_blk_dev(const std::string& dm_name, const std::string&
     auto target = std::make_unique<DmTargetDefaultKey>(0, *nr_sec, options.cipher.get_kernel_name(),
                                                        hex_key, blk_device, 0);
     if (options.use_legacy_options_format) target->SetUseLegacyOptionsFormat();
-        if (is_metadata_wrapped_key_supported())
-            options.key_type = KeyType::kHwWrappedV0;
+    // Legacy kernels only support the v0 wrapped-key dm-default-key options.
+    if (is_metadata_wrapped_key_supported()) options.key_type = KeyType::kHwWrappedV0;
     if (options.set_dun) target->SetSetDun();
 
     switch (options.key_type) {
